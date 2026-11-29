@@ -1,0 +1,15 @@
+name: Clip cleanup preview
+on:
+  workflow_dispatch:
+permissions: {}
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check cleanup eligibility
+        env:
+          CLEANUP_SECRET: ${{ secrets.CKELITEX_CLEANUP_SECRET }}
+        run: |
+          test -n "$CLEANUP_SECRET"
+          curl --fail --silent --show-error --max-time 30 --request POST --header "x-cleanup-secret: $CLEANUP_SECRET" --header 'Content-Type: application/json' --data '{}' https://bnzdbcpsrcbdrthnldpz.supabase.co/functions/v1/clip-storage-cleanup
