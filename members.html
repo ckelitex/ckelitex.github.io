@@ -161,6 +161,7 @@ a { color: #c084fc; }
     placeholder="Password (minimum 8 characters)">
 
   <button id="login">LOGIN</button>
+  <button id="forgot-password" type="button" class="secondary">FORGOT PASSWORD?</button>
   <button id="signup" class="secondary">CREATE ACCOUNT</button>
 </section>
 
@@ -341,6 +342,19 @@ $("signup").onclick = async () => {
   } finally {
     $("signup").disabled = false;
   }
+};
+
+$("forgot-password").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!email || !$("email").checkValidity()) { message("Enter your email address first."); $("email").focus(); return; }
+  $("forgot-password").disabled = true;
+  try {
+    const {error} = await db.auth.resetPasswordForEmail(email, {redirectTo: "https://ckelitex.github.io/reset-password.html"});
+    if (error) { message("Unable to request a reset right now. Please try again later."); return; }
+    message("If an account exists for this email, check your inbox and spam folder for a password reset link.");
+  } catch (_) {
+    message("Unable to request a reset right now. Please try again later.");
+  } finally { $("forgot-password").disabled = false; }
 };
 
 $("login").onclick = async () => {
