@@ -1,6 +1,11 @@
-name: Clip cleanup preview
+name: Clip storage cleanup
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+concurrency:
+  group: clip-storage-cleanup
+  cancel-in-progress: false
 permissions: {}
 jobs:
   preview:
@@ -12,4 +17,4 @@ jobs:
           CLEANUP_SECRET: ${{ secrets.CKELITEX_CLEANUP_SECRET }}
         run: |
           test -n "$CLEANUP_SECRET"
-          curl --fail --silent --show-error --max-time 30 --request POST --header "x-cleanup-secret: $CLEANUP_SECRET" --header 'Content-Type: application/json' --data '{}' https://bnzdbcpsrcbdrthnldpz.supabase.co/functions/v1/clip-storage-cleanup
+          curl --fail --silent --show-error --max-time 30 --request POST --header "x-cleanup-secret: $CLEANUP_SECRET" --header 'Content-Type: application/json' --data '{"execute":true}' https://bnzdbcpsrcbdrthnldpz.supabase.co/functions/v1/clip-storage-cleanup
